@@ -1,0 +1,1219 @@
+﻿<UserControl x:Class="WPFUI.Views.GameUserControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:WPFUI.Views"
+             xmlns:services="clr-namespace:WPFUI.Services;assembly=WPFUI"
+             mc:Ignorable="d"
+             d:DesignHeight="800"
+             d:DesignWidth="1200"
+             Background="{StaticResource BackgroundBrush}"
+             KeyDown="UserControl_KeyDown"
+             Focusable="True"
+             DataContext="{x:Null}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="250" />
+        </Grid.RowDefinitions>
+
+        <!-- Top Panel - Game Status & Resources -->
+        <Border Grid.Row="0"
+                Style="{StaticResource CardStyle}"
+                Margin="8,8,8,4">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Game State Info -->
+                <StackPanel Grid.Column="0"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <!-- Game State -->
+                    <Border Background="{StaticResource AccentBrush}"
+                            CornerRadius="20"
+                            Padding="12,6">
+                        <TextBlock Text="{Binding GameStateText}"
+                                   Style="{StaticResource BodyTextStyle}"
+                                   FontWeight="Bold" />
+                    </Border>
+
+                    <!-- Population with detailed tooltip -->
+                    <Border Background="{StaticResource OverlayBrush}"
+                            CornerRadius="20"
+                            Padding="12,6"
+                            Margin="8,0,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="👥"
+                                       FontSize="14"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,4,0" />
+                            <TextBlock Text="{Binding ResourceManager.Population}"
+                                       Style="{StaticResource BodyTextStyle}"
+                                       FontWeight="Bold" />
+                            <TextBlock Text=" Nüfus"
+                                       Style="{StaticResource CaptionTextStyle}"
+                                       Margin="4,0,0,0" />
+                        </StackPanel>
+                        <Border.ToolTip>
+                            <Border Background="{StaticResource PrimaryBrush}"
+                                    BorderBrush="{StaticResource AccentBrush}"
+                                    BorderThickness="2"
+                                    CornerRadius="8"
+                                    Padding="12">
+                                <StackPanel>
+                                    <TextBlock Text="Nüfus Detayları"
+                                               Style="{StaticResource SubHeaderTextStyle}"
+                                               Foreground="{StaticResource AccentBrush}"
+                                               Margin="0,0,0,8" />
+                                    <StackPanel Orientation="Horizontal"
+                                                Margin="0,2">
+                                        <TextBlock Text="👥"
+                                                   FontSize="14"
+                                                   Margin="0,0,6,0" />
+                                        <TextBlock Text="Toplam Nüfus: "
+                                                   Style="{StaticResource BodyTextStyle}" />
+                                        <TextBlock Text="{Binding ResourceManager.Population}"
+                                                   Style="{StaticResource BodyTextStyle}"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource SuccessBrush}" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal"
+                                                Margin="0,2">
+                                        <TextBlock Text="👤"
+                                                   FontSize="14"
+                                                   Margin="0,0,6,0" />
+                                        <TextBlock Text="Siviller: "
+                                                   Style="{StaticResource BodyTextStyle}" />
+                                        <TextBlock Text="{Binding CivilianCount}"
+                                                   Style="{StaticResource BodyTextStyle}"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource WarningBrush}" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal"
+                                                Margin="0,2">
+                                        <TextBlock Text="⚔️"
+                                                   FontSize="14"
+                                                   Margin="0,0,6,0" />
+                                        <TextBlock Text="Askerler: "
+                                                   Style="{StaticResource BodyTextStyle}" />
+                                        <TextBlock Text="{Binding SoldierCount}"
+                                                   Style="{StaticResource BodyTextStyle}"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource ErrorBrush}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Border.ToolTip>
+                    </Border>
+
+                    <!-- Enemy Count (only visible during combat) -->
+                    <Border Background="{StaticResource ErrorBrush}"
+                            CornerRadius="20"
+                            Padding="12,6"
+                            Margin="8,0,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="💀"
+                                       FontSize="14"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,4,0" />
+                            <TextBlock Text="{Binding EnemyCount}"
+                                       Style="{StaticResource BodyTextStyle}"
+                                       FontWeight="Bold" />
+                            <TextBlock Text=" Düşman"
+                                       Style="{StaticResource CaptionTextStyle}"
+                                       Margin="4,0,0,0" />
+                        </StackPanel>
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Visibility"
+                                        Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CurrentGameState}"
+                                                 Value="Combat">
+                                        <Setter Property="Visibility"
+                                                Value="Visible" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding CurrentGameState}"
+                                                 Value="Preparing">
+                                        <Setter Property="Visibility"
+                                                Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                    </Border>
+                </StackPanel>
+
+                <!-- Resource Display -->
+                <WrapPanel Grid.Column="1"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Margin="20,0">
+
+                    <!-- Wood -->
+                    <Border Style="{StaticResource ResourcePanelStyle}"
+                            Background="#2D5016">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🌲"
+                                       FontSize="18"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,8,0" />
+                            <StackPanel>
+                                <TextBlock Text="{Binding ResourceManager.Wood, Mode=OneWay}"
+                                           Style="{StaticResource SubHeaderTextStyle}"
+                                           FontWeight="Bold" />
+                                <ProgressBar Value="{Binding ResourceManager.Wood, Mode=OneWay}"
+                                             Maximum="1000"
+                                             Style="{StaticResource ModernProgressBarStyle}"
+                                             Width="60" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Food -->
+                    <Border Style="{StaticResource ResourcePanelStyle}"
+                            Background="#4A4A0A">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🍞"
+                                       FontSize="18"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,8,0" />
+                            <StackPanel>
+                                <TextBlock Text="{Binding ResourceManager.Food, Mode=OneWay}"
+                                           Style="{StaticResource SubHeaderTextStyle}"
+                                           FontWeight="Bold" />
+                                <ProgressBar Value="{Binding ResourceManager.Food, Mode=OneWay}"
+                                             Maximum="500"
+                                             Style="{StaticResource ModernProgressBarStyle}"
+                                             Width="60" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Coal -->
+                    <Border Style="{StaticResource ResourcePanelStyle}"
+                            Background="#2A2A2A">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⚫"
+                                       FontSize="18"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,8,0" />
+                            <StackPanel>
+                                <TextBlock Text="{Binding ResourceManager.Coal, Mode=OneWay}"
+                                           Style="{StaticResource SubHeaderTextStyle}"
+                                           FontWeight="Bold" />
+                                <ProgressBar Value="{Binding ResourceManager.Coal, Mode=OneWay}"
+                                             Maximum="1000"
+                                             Style="{StaticResource ModernProgressBarStyle}"
+                                             Width="60" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Iron -->
+                    <Border Style="{StaticResource ResourcePanelStyle}"
+                            Background="#404040">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🔩"
+                                       FontSize="18"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,8,0" />
+                            <StackPanel>
+                                <TextBlock Text="{Binding ResourceManager.Iron, Mode=OneWay}"
+                                           Style="{StaticResource SubHeaderTextStyle}"
+                                           FontWeight="Bold" />
+                                <ProgressBar Value="{Binding ResourceManager.Iron, Mode=OneWay}"
+                                             Maximum="800"
+                                             Style="{StaticResource ModernProgressBarStyle}"
+                                             Width="60" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+
+                <!-- Pause/Resume Button -->
+                <StackPanel Grid.Column="2"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Margin="0,0,12,0">
+                    <Button Content="{Binding PauseButtonText}"
+                            Command="{Binding PauseResumeCommand}"
+                            Padding="16,8"
+                            FontSize="16"
+                            FontWeight="Bold">
+                        <Button.Style>
+                            <Style TargetType="Button"
+                                   BasedOn="{StaticResource ModernButtonStyle}">
+                                <Setter Property="Background"
+                                        Value="{StaticResource SuccessBrush}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPaused}"
+                                                 Value="True">
+                                        <Setter Property="Background"
+                                                Value="{StaticResource WarningBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </StackPanel>
+
+                <!-- Zoom Info -->
+                <StackPanel Grid.Column="3"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Center">
+                    <Border Background="{StaticResource WarningBrush}"
+                            CornerRadius="20"
+                            Padding="12,6">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🔍"
+                                       FontSize="14"
+                                       Margin="0,0,4,0" />
+                            <TextBlock x:Name="ZoomText"
+                                       Text="1.0x"
+                                       Style="{StaticResource BodyTextStyle}"
+                                       FontWeight="Bold" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main Game Area -->
+        <Grid Grid.Row="1"
+              Margin="8,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="350" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Building Panel -->
+            <Border Grid.Column="0"
+                    Style="{StaticResource CardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Building Panel Header -->
+                    <Border Grid.Row="0"
+                            Background="{StaticResource OverlayBrush}"
+                            CornerRadius="6"
+                            Padding="12,8"
+                            Margin="0,0,0,12">
+                        <TextBlock Text="🏗️ Buildings"
+                                   Style="{StaticResource SubHeaderTextStyle}" />
+                    </Border>
+
+                    <!-- Building Categories -->
+                    <ScrollViewer Grid.Row="1"
+                                  VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <!-- Resource Buildings -->
+                            <Expander Header="Resource Buildings"
+                                      IsExpanded="True"
+                                      Margin="0,0,0,8">
+                                <StackPanel>
+                                    <Button Click="Button_Click"
+                                            Tag="LumberMill"
+                                            Style="{StaticResource ModernButtonStyle}"
+                                            HorizontalAlignment="Stretch">
+                                        <StackPanel Orientation="Horizontal"
+                                                    HorizontalAlignment="Left">
+                                            <Border Background="#2D5016"
+                                                    Width="20"
+                                                    Height="20"
+                                                    CornerRadius="3"
+                                                    Margin="0,0,8,0" />
+                                            <TextBlock Text="Lumber Mill"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button.ToolTip>
+                                            <Border Background="{StaticResource PrimaryBrush}"
+                                                    BorderBrush="{StaticResource AccentBrush}"
+                                                    BorderThickness="2"
+                                                    CornerRadius="8"
+                                                    Padding="12">
+                                                <StackPanel>
+                                                    <TextBlock Text="🌲 Lumber Mill"
+                                                               Style="{StaticResource SubHeaderTextStyle}"
+                                                               Foreground="{StaticResource AccentBrush}"
+                                                               Margin="0,0,0,8" />
+                                                    <TextBlock Text="Produces wood from trees"
+                                                               Style="{StaticResource BodyTextStyle}"
+                                                               Margin="0,0,0,4" />
+                                                    <TextBlock Text="• Requires workers to operate"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <TextBlock Text="• Production: 2 wood per second per worker"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <TextBlock Text="• Construction time: 4 seconds"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <Separator Margin="0,8" />
+                                                    <TextBlock Text="💰 Cost: 30 Wood"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Foreground="{StaticResource WarningBrush}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Button.ToolTip>
+                                    </Button>
+                                    <Button Click="Button_Click"
+                                            Tag="CoalMine"
+                                            Style="{StaticResource ModernButtonStyle}"
+                                            HorizontalAlignment="Stretch">
+                                        <StackPanel Orientation="Horizontal"
+                                                    HorizontalAlignment="Left">
+                                            <Border Background="#2A2A2A"
+                                                    Width="20"
+                                                    Height="20"
+                                                    CornerRadius="3"
+                                                    Margin="0,0,8,0" />
+                                            <TextBlock Text="Coal Mine"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button.ToolTip>
+                                            <Border Background="{StaticResource PrimaryBrush}"
+                                                    BorderBrush="{StaticResource AccentBrush}"
+                                                    BorderThickness="2"
+                                                    CornerRadius="8"
+                                                    Padding="12">
+                                                <StackPanel>
+                                                    <TextBlock Text="⚫ Coal Mine"
+                                                               Style="{StaticResource SubHeaderTextStyle}"
+                                                               Foreground="{StaticResource AccentBrush}"
+                                                               Margin="0,0,0,8" />
+                                                    <TextBlock Text="Extracts coal from underground"
+                                                               Style="{StaticResource BodyTextStyle}"
+                                                               Margin="0,0,0,4" />
+                                                    <TextBlock Text="• Requires workers to operate"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <TextBlock Text="• Production: 1.5 coal per second per worker"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <TextBlock Text="• Construction time: 5 seconds"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <Separator Margin="0,8" />
+                                                    <TextBlock Text="💰 Cost: 40 Wood, 15 Iron"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Foreground="{StaticResource WarningBrush}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Button.ToolTip>
+                                    </Button>
+                                    <Button Click="Button_Click"
+                                            Tag="IronMine"
+                                            Style="{StaticResource ModernButtonStyle}"
+                                            HorizontalAlignment="Stretch">
+                                        <StackPanel Orientation="Horizontal"
+                                                    HorizontalAlignment="Left">
+                                            <Border Background="#404040"
+                                                    Width="20"
+                                                    Height="20"
+                                                    CornerRadius="3"
+                                                    Margin="0,0,8,0" />
+                                            <TextBlock Text="Iron Mine"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button.ToolTip>
+                                            <Border Background="{StaticResource PrimaryBrush}"
+                                                    BorderBrush="{StaticResource AccentBrush}"
+                                                    BorderThickness="2"
+                                                    CornerRadius="8"
+                                                    Padding="12">
+                                                <StackPanel>
+                                                    <TextBlock Text="🔩 Iron Mine"
+                                                               Style="{StaticResource SubHeaderTextStyle}"
+                                                               Foreground="{StaticResource AccentBrush}"
+                                                               Margin="0,0,0,8" />
+                                                    <TextBlock Text="Extracts iron ore from underground"
+                                                               Style="{StaticResource BodyTextStyle}"
+                                                               Margin="0,0,0,4" />
+                                                    <TextBlock Text="• Requires workers to operate"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <TextBlock Text="• Production: 1 iron per second per worker"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <TextBlock Text="• Construction time: 6 seconds"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <Separator Margin="0,8" />
+                                                    <TextBlock Text="💰 Cost: 50 Wood, 20 Coal"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Foreground="{StaticResource WarningBrush}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Button.ToolTip>
+                                    </Button>
+                                    <Button Click="Button_Click"
+                                            Tag="Farm"
+                                            Style="{StaticResource ModernButtonStyle}"
+                                            HorizontalAlignment="Stretch">
+                                        <StackPanel Orientation="Horizontal"
+                                                    HorizontalAlignment="Left">
+                                            <Border Background="#4A4A0A"
+                                                    Width="20"
+                                                    Height="20"
+                                                    CornerRadius="3"
+                                                    Margin="0,0,8,0" />
+                                            <TextBlock Text="Farm"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button.ToolTip>
+                                            <Border Background="{StaticResource PrimaryBrush}"
+                                                    BorderBrush="{StaticResource AccentBrush}"
+                                                    BorderThickness="2"
+                                                    CornerRadius="8"
+                                                    Padding="12">
+                                                <StackPanel>
+                                                    <TextBlock Text="🍞 Farm"
+                                                               Style="{StaticResource SubHeaderTextStyle}"
+                                                               Foreground="{StaticResource AccentBrush}"
+                                                               Margin="0,0,0,8" />
+                                                    <TextBlock Text="Grows food to feed population"
+                                                               Style="{StaticResource BodyTextStyle}"
+                                                               Margin="0,0,0,4" />
+                                                    <TextBlock Text="• Requires workers to operate"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <TextBlock Text="• Production: 3 food per second per worker"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <TextBlock Text="• Essential for population survival"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <TextBlock Text="• Construction time: 2 seconds"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <Separator Margin="0,8" />
+                                                    <TextBlock Text="💰 Cost: 50 Wood, 20 Iron"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Foreground="{StaticResource WarningBrush}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Button.ToolTip>
+                                    </Button>
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- Defense Buildings -->
+                            <Expander Header="Defense Buildings"
+                                      IsExpanded="True"
+                                      Margin="0,0,0,8">
+                                <StackPanel>
+                                    <Button Click="Button_Click"
+                                            Tag="Wall"
+                                            Style="{StaticResource ModernButtonStyle}"
+                                            HorizontalAlignment="Stretch">
+                                        <StackPanel Orientation="Horizontal"
+                                                    HorizontalAlignment="Left">
+                                            <Border Background="#787878"
+                                                    Width="20"
+                                                    Height="20"
+                                                    CornerRadius="3"
+                                                    Margin="0,0,8,0" />
+                                            <TextBlock Text="Wall"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button.ToolTip>
+                                            <Border Background="{StaticResource PrimaryBrush}"
+                                                    BorderBrush="{StaticResource AccentBrush}"
+                                                    BorderThickness="2"
+                                                    CornerRadius="8"
+                                                    Padding="12">
+                                                <StackPanel>
+                                                    <TextBlock Text="🧱 Wall"
+                                                               Style="{StaticResource SubHeaderTextStyle}"
+                                                               Foreground="{StaticResource AccentBrush}"
+                                                               Margin="0,0,0,8" />
+                                                    <TextBlock Text="Blocks enemy movement"
+                                                               Style="{StaticResource BodyTextStyle}"
+                                                               Margin="0,0,0,4" />
+                                                    <TextBlock Text="• Enemies must destroy walls to pass"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <TextBlock Text="• Quick to build"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <TextBlock Text="• Construction time: 1 second"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <Separator Margin="0,8" />
+                                                    <TextBlock Text="💰 Cost: 20 Wood, 10 Iron"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Foreground="{StaticResource WarningBrush}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Button.ToolTip>
+                                    </Button>
+                                    <Button Click="Button_Click"
+                                            Tag="DefenseTower"
+                                            Style="{StaticResource ModernButtonStyle}"
+                                            HorizontalAlignment="Stretch">
+                                        <StackPanel Orientation="Horizontal"
+                                                    HorizontalAlignment="Left">
+                                            <Border Background="#646464"
+                                                    Width="20"
+                                                    Height="20"
+                                                    CornerRadius="3"
+                                                    Margin="0,0,8,0" />
+                                            <TextBlock Text="Defense Tower"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button.ToolTip>
+                                            <Border Background="{StaticResource PrimaryBrush}"
+                                                    BorderBrush="{StaticResource AccentBrush}"
+                                                    BorderThickness="2"
+                                                    CornerRadius="8"
+                                                    Padding="12">
+                                                <StackPanel>
+                                                    <TextBlock Text="🏹 Defense Tower"
+                                                               Style="{StaticResource SubHeaderTextStyle}"
+                                                               Foreground="{StaticResource AccentBrush}"
+                                                               Margin="0,0,0,8" />
+                                                    <TextBlock Text="Automatically shoots at enemies"
+                                                               Style="{StaticResource BodyTextStyle}"
+                                                               Margin="0,0,0,4" />
+                                                    <TextBlock Text="• Range: 128 pixels (4 tiles)"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <TextBlock Text="• Damage: 25 per shot"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <TextBlock Text="• Rate: 1.5 shots per second"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <TextBlock Text="• Construction time: 5 seconds"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <Separator Margin="0,8" />
+                                                    <TextBlock Text="💰 Cost: 80 Wood, 40 Iron, 20 Coal"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Foreground="{StaticResource WarningBrush}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Button.ToolTip>
+                                    </Button>
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- Military Buildings -->
+                            <Expander Header="Military Buildings"
+                                      IsExpanded="True"
+                                      Margin="0,0,0,8">
+                                <StackPanel>
+                                    <Button Click="Button_Click"
+                                            Tag="Barracks"
+                                            Style="{StaticResource ModernButtonStyle}"
+                                            HorizontalAlignment="Stretch">
+                                        <StackPanel Orientation="Horizontal"
+                                                    HorizontalAlignment="Left">
+                                            <Border Background="#783C28"
+                                                    Width="20"
+                                                    Height="20"
+                                                    CornerRadius="3"
+                                                    Margin="0,0,8,0" />
+                                            <TextBlock Text="Barracks"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button.ToolTip>
+                                            <Border Background="{StaticResource PrimaryBrush}"
+                                                    BorderBrush="{StaticResource AccentBrush}"
+                                                    BorderThickness="2"
+                                                    CornerRadius="8"
+                                                    Padding="12">
+                                                <StackPanel>
+                                                    <TextBlock Text="⚔️ Barracks"
+                                                               Style="{StaticResource SubHeaderTextStyle}"
+                                                               Foreground="{StaticResource AccentBrush}"
+                                                               Margin="0,0,0,8" />
+                                                    <TextBlock Text="Trains citizens into soldiers"
+                                                               Style="{StaticResource BodyTextStyle}"
+                                                               Margin="0,0,0,4" />
+                                                    <TextBlock Text="• Up to 3 trainees per barracks"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <TextBlock Text="• 30 seconds training duration"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <TextBlock Text="• Soldiers defend kingdom automatically"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <Separator Margin="0,8" />
+                                                    <TextBlock Text="💰 Cost: 100 Wood, 50 Iron, 30 Coal"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Foreground="{StaticResource WarningBrush}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Button.ToolTip>
+                                    </Button>
+                                </StackPanel>
+                            </Expander>
+
+                            <!-- Residential Buildings -->
+                            <Expander Header="Residential Buildings"
+                                      IsExpanded="True"
+                                      Margin="0,0,0,8">
+                                <StackPanel>
+                                    <Button Click="Button_Click"
+                                            Tag="House"
+                                            Style="{StaticResource ModernButtonStyle}"
+                                            HorizontalAlignment="Stretch">
+                                        <StackPanel Orientation="Horizontal"
+                                                    HorizontalAlignment="Left">
+                                            <Border Background="#4A2A0A"
+                                                    Width="20"
+                                                    Height="20"
+                                                    CornerRadius="3"
+                                                    Margin="0,0,8,0" />
+                                            <TextBlock Text="House"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <Button.ToolTip>
+                                            <Border Background="{StaticResource PrimaryBrush}"
+                                                    BorderBrush="{StaticResource AccentBrush}"
+                                                    BorderThickness="2"
+                                                    CornerRadius="8"
+                                                    Padding="12">
+                                                <StackPanel>
+                                                    <TextBlock Text="🏠 House"
+                                                               Style="{StaticResource SubHeaderTextStyle}"
+                                                               Foreground="{StaticResource AccentBrush}"
+                                                               Margin="0,0,0,8" />
+                                                    <TextBlock Text="Provides shelter for citizens"
+                                                               Style="{StaticResource BodyTextStyle}"
+                                                               Margin="0,0,0,4" />
+                                                    <TextBlock Text="• Citizens hide here during attacks"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <TextBlock Text="• Can spawn new citizens over time"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <TextBlock Text="• Essential for population growth"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Margin="0,2" />
+                                                    <Separator Margin="0,8" />
+                                                    <TextBlock Text="💰 Cost: 60 Wood, 25 Iron"
+                                                               Style="{StaticResource CaptionTextStyle}"
+                                                               Foreground="{StaticResource WarningBrush}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Button.ToolTip>
+                                    </Button>
+                                </StackPanel>
+                            </Expander>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <GridSplitter Grid.Column="1"
+                          Width="4"
+                          Background="{StaticResource BorderBrush}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Stretch" />
+
+            <!-- Map Area with Proper Zoom and Center -->
+            <Border Grid.Column="2"
+                    Style="{StaticResource CardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Map Controls -->
+                    <Border Grid.Row="0"
+                            Background="{StaticResource OverlayBrush}"
+                            CornerRadius="6"
+                            Padding="8"
+                            Margin="0,0,0,8">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Left">
+                                <TextBlock Text="🗺️ Game Map"
+                                           Style="{StaticResource SubHeaderTextStyle}"
+                                           VerticalAlignment="Center" />
+                                <Border Background="{StaticResource AccentBrush}"
+                                        CornerRadius="12"
+                                        Padding="8,4"
+                                        Margin="12,0,0,0">
+                                    <TextBlock Text="{Binding SelectedBuilding}"
+                                               Style="{StaticResource CaptionTextStyle}"
+                                               FontWeight="Bold" />
+                                </Border>
+                            </StackPanel>
+
+                            <!-- Zoom Controls -->
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Right">
+                                <Button Content="🔍+"
+                                        Click="ZoomIn_Click"
+                                        Style="{StaticResource ModernButtonStyle}"
+                                        Padding="8,4"
+                                        Margin="0,0,4,0" />
+                                <Button Content="🔍-"
+                                        Click="ZoomOut_Click"
+                                        Style="{StaticResource ModernButtonStyle}"
+                                        Padding="8,4"
+                                        Margin="0,0,4,0" />
+                                <Button Content="🎯"
+                                        Click="ResetZoom_Click"
+                                        Style="{StaticResource ModernButtonStyle}"
+                                        Padding="8,4"
+                                        Margin="0,0,4,0" />
+                                <Button Content="📍"
+                                        Click="CenterMap_Click"
+                                        Style="{StaticResource ModernButtonStyle}"
+                                        Padding="8,4" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Map Display with ScrollViewer for panning -->
+                    <ScrollViewer Grid.Row="1"
+                                  x:Name="MapScrollViewer"
+                                  HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Auto"
+                                  PanningMode="Both"
+                                  IsManipulationEnabled="True"
+                                  Background="{StaticResource OverlayBrush}"
+                                  PreviewMouseWheel="MapScrollViewer_PreviewMouseWheel"
+                                  ScrollChanged="MapScrollViewer_ScrollChanged">
+
+                        <!-- Container with proper centering -->
+                        <Grid x:Name="MapContainer"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center">
+                            <Grid.RenderTransform>
+                                <ScaleTransform x:Name="MapScaleTransform"
+                                                ScaleX="1"
+                                                ScaleY="1"
+                                                CenterX="0"
+                                                CenterY="0" />
+                            </Grid.RenderTransform>
+
+                            <Image x:Name="MapImage"
+                                   Source="{Binding MapImage}"
+                                   MouseLeftButtonDown="Image_MouseLeftButtonDown"
+                                   Stretch="None"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                        </Grid>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <GridSplitter Grid.Column="3"
+                          Width="4"
+                          Background="{StaticResource BorderBrush}"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Stretch" />
+
+            <!-- Job Assignment Panel -->
+            <Border Grid.Column="4"
+                    Style="{StaticResource CardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Job Assignment Header -->
+                    <Border Grid.Row="0"
+                            Background="{StaticResource OverlayBrush}"
+                            CornerRadius="6"
+                            Padding="12,8"
+                            Margin="0,0,0,12">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="👷 Citizen Jobs"
+                                           Style="{StaticResource SubHeaderTextStyle}" />
+                                <Border Background="{StaticResource ErrorBrush}"
+                                        CornerRadius="12"
+                                        Padding="6,2"
+                                        Margin="12,0,0,0">
+                                    <TextBlock Text="{Binding UnemployedCitizens.Count, StringFormat='{}{0} unemployed'}"
+                                               Style="{StaticResource CaptionTextStyle}"
+                                               FontWeight="Bold" />
+                                </Border>
+                            </StackPanel>
+                            <Button Content="🔄"
+                                    HorizontalAlignment="Right"
+                                    Command="{Binding RefreshJobAssignmentsCommand}"
+                                    Style="{StaticResource ModernButtonStyle}"
+                                    Padding="8,4"
+                                    ToolTip="Refresh job assignments" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Simplified Job Assignment Interface -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            
+                            <!-- Quick Auto Assignment -->
+                            <Border Background="{StaticResource AccentBrush}"
+                                    CornerRadius="8"
+                                    Padding="12"
+                                    Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="⚡ QUICK ASSIGNMENT"
+                                               Style="{StaticResource BodyTextStyle}"
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,0,0,8" />
+                                    <Button Content="🔄 Auto-Assign All"
+                                            Click="AutoAssignButton_Click"
+                                            Style="{StaticResource ModernButtonStyle}"
+                                            Background="{StaticResource SuccessBrush}"
+                                            HorizontalAlignment="Stretch"
+                                            Padding="12,8"
+                                            FontSize="14"
+                                            FontWeight="Bold" />
+                                    <TextBlock Text="Automatically assigns all unemployed citizens to available jobs"
+                                               Style="{StaticResource CaptionTextStyle}"
+                                               TextWrapping="Wrap"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Manual Assignment Section -->
+                            <Border Background="{StaticResource OverlayBrush}"
+                                    CornerRadius="8"
+                                    Padding="12"
+                                    Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="👤 MANUAL ASSIGNMENT"
+                                               Style="{StaticResource BodyTextStyle}"
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,0,0,8" />
+                                    
+                                    <!-- Unemployed Citizens -->
+                                    <TextBlock Text="Unemployed Citizens:"
+                                               Style="{StaticResource CaptionTextStyle}"
+                                               Margin="0,0,0,4" />
+                                    
+                                    <ItemsControl ItemsSource="{Binding UnemployedCitizens}" MaxHeight="150">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{StaticResource ErrorBrush}"
+                                                        CornerRadius="6"
+                                                        Padding="8"
+                                                        Margin="0,0,0,4">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        
+                                                        <StackPanel Grid.Column="0">
+                                                            <TextBlock Text="{Binding Name}"
+                                                                       Style="{StaticResource BodyTextStyle}"
+                                                                       FontWeight="Bold" />
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock Text="ID: "
+                                                                           Style="{StaticResource CaptionTextStyle}" />
+                                                                <TextBlock Text="{Binding Id}"
+                                                                           Style="{StaticResource CaptionTextStyle}"
+                                                                           FontWeight="Bold" />
+                                                                <TextBlock Text=" | Health: "
+                                                                           Style="{StaticResource CaptionTextStyle}"
+                                                                           Margin="8,0,0,0" />
+                                                                <TextBlock Text="{Binding CurrentHealth}"
+                                                                           Style="{StaticResource CaptionTextStyle}"
+                                                                           FontWeight="Bold" />
+                                                            </StackPanel>
+                                                        </StackPanel>
+                                                        
+                                                        <Button Grid.Column="1"
+                                                                Content="🎯"
+                                                                CommandParameter="{Binding Id}"
+                                                                Click="QuickAssignSingleCitizen_Click"
+                                                                Style="{StaticResource ModernButtonStyle}"
+                                                                Background="{StaticResource SuccessBrush}"
+                                                                Padding="8,4"
+                                                                ToolTip="Assign to first available job" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <!-- No unemployed message -->
+                                    <Border Background="{StaticResource SuccessBrush}"
+                                            CornerRadius="6"
+                                            Padding="12"
+                                            Visibility="{Binding UnemployedCitizens.Count, Converter={StaticResource ZeroToVisibilityConverter}}">
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <TextBlock Text="✅"
+                                                       FontSize="24"
+                                                       HorizontalAlignment="Center" />
+                                            <TextBlock Text="All citizens employed!"
+                                                       Style="{StaticResource BodyTextStyle}"
+                                                       FontWeight="Bold"
+                                                       HorizontalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Current Jobs Overview -->
+                            <Border Background="{StaticResource SurfaceBrush}"
+                                    CornerRadius="8"
+                                    Padding="12">
+                                <StackPanel>
+                                    <TextBlock Text="🏗️ CURRENT JOBS"
+                                               Style="{StaticResource BodyTextStyle}"
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,0,0,8" />
+                                    
+                                    <ItemsControl ItemsSource="{Binding Buildings}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{StaticResource OverlayBrush}"
+                                                        CornerRadius="6"
+                                                        Padding="8"
+                                                        Margin="0,0,0,4">
+                                                    <Grid>
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="Auto" />
+                                                            <RowDefinition Height="Auto" />
+                                                        </Grid.RowDefinitions>
+
+                                                        <!-- Building Info -->
+                                                        <Grid Grid.Row="0">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock Text="{Binding Type}"
+                                                                           Style="{StaticResource BodyTextStyle}"
+                                                                           FontWeight="Bold" />
+                                                                <TextBlock Text="{Binding X, StringFormat=' ({0},'}"
+                                                                           Style="{StaticResource CaptionTextStyle}"
+                                                                           Margin="4,0,0,0" />
+                                                                <TextBlock Text="{Binding Y, StringFormat=\{0\})}"
+                                                                           Style="{StaticResource CaptionTextStyle}" />
+                                                            </StackPanel>
+                                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                                <TextBlock Text="{Binding CurrentWorkers}"
+                                                                           Style="{StaticResource BodyTextStyle}"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="{StaticResource AccentBrush}" />
+                                                                <TextBlock Text="{Binding MaxWorkers, StringFormat='/{0}'}"
+                                                                           Style="{StaticResource BodyTextStyle}" />
+                                                            </StackPanel>
+                                                        </Grid>
+
+                                                        <!-- Capacity Bar -->
+                                                        <ProgressBar Grid.Row="1"
+                                                                     Value="{Binding CurrentWorkers}"
+                                                                     Maximum="{Binding MaxWorkers}"
+                                                                     Style="{StaticResource ModernProgressBarStyle}"
+                                                                     Height="6"
+                                                                     Margin="0,4" />
+
+                                                        <!-- Workers and Actions -->
+                                                        <Grid Grid.Row="2" Margin="0,4,0,0">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
+
+                                                            <!-- Worker IDs -->
+                                                            <ItemsControl Grid.Column="0" ItemsSource="{Binding WorkerIds}">
+                                                                <ItemsControl.ItemsPanel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <WrapPanel Orientation="Horizontal" />
+                                                                    </ItemsPanelTemplate>
+                                                                </ItemsControl.ItemsPanel>
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <Border Background="{StaticResource AccentBrush}"
+                                                                                CornerRadius="3"
+                                                                                Padding="4,2"
+                                                                                Margin="0,0,2,2">
+                                                                            <TextBlock Text="{Binding StringFormat='#{0}'}"
+                                                                                       Style="{StaticResource CaptionTextStyle}"
+                                                                                       FontSize="10"
+                                                                                       FontWeight="Bold" />
+                                                                        </Border>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+
+                                                            <!-- Actions -->
+                                                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                                <!-- Add Worker Button -->
+                                                                <Button Content="➕"
+                                                                        Click="AddWorkerToBuilding_Click"
+                                                                        Style="{StaticResource ModernButtonStyle}"
+                                                                        Background="{StaticResource SuccessBrush}"
+                                                                        Padding="6,4"
+                                                                        Margin="4,0,0,0"
+                                                                        IsEnabled="{Binding HasCapacity}"
+                                                                        ToolTip="Assign unemployed citizen to this building"
+                                                                        CommandParameter="{Binding}">
+                                                                </Button>
+                                                                
+                                                                <!-- Remove All Workers Button -->
+                                                                <Button Content="🧹"
+                                                                        Click="ClearBuildingWorkers_Click"
+                                                                        Style="{StaticResource ModernButtonStyle}"
+                                                                        Background="{StaticResource WarningBrush}"
+                                                                        Padding="6,4"
+                                                                        Margin="2,0,0,0"
+                                                                        ToolTip="Remove all workers from this building"
+                                                                        CommandParameter="{Binding}">
+                                                                </Button>
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <!-- No buildings message -->
+                                    <Border Background="{StaticResource WarningBrush}"
+                                            CornerRadius="6"
+                                            Padding="12"
+                                            Visibility="{Binding Buildings.Count, Converter={StaticResource ZeroToVisibilityConverter}}">
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <TextBlock Text="🏗️"
+                                                       FontSize="24"
+                                                       HorizontalAlignment="Center" />
+                                            <TextBlock Text="No job buildings yet!"
+                                                       Style="{StaticResource BodyTextStyle}"
+                                                       FontWeight="Bold"
+                                                       HorizontalAlignment="Center" />
+                                            <TextBlock Text="Build farms, mills, mines, or barracks"
+                                                       Style="{StaticResource CaptionTextStyle}"
+                                                       HorizontalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <GridSplitter Grid.Row="2"
+                      Height="4"
+                      Background="{StaticResource BorderBrush}"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Center"
+                      ResizeDirection="Rows" />
+
+        <!-- Debug Console -->
+        <Border Grid.Row="3"
+                Style="{StaticResource CardStyle}"
+                Margin="8,4,8,8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Console Header -->
+                <Border Grid.Row="0"
+                        Background="{StaticResource OverlayBrush}"
+                        CornerRadius="6"
+                        Padding="12,8"
+                        Margin="0,0,0,8">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🔧 Debug Console"
+                                       Style="{StaticResource SubHeaderTextStyle}" />
+                            <Border Background="{StaticResource AccentBrush}"
+                                    CornerRadius="12"
+                                    Padding="6,2"
+                                    Margin="12,0,0,0">
+                                <TextBlock Text="{Binding Source={x:Static services:DebugConsoleService.Logs}, Path=Count, StringFormat='{}{0} logs'}"
+                                           Style="{StaticResource CaptionTextStyle}" />
+                            </Border>
+                        </StackPanel>
+                        <Button Content="Clear"
+                                HorizontalAlignment="Right"
+                                Click="ClearConsole_Click"
+                                Style="{StaticResource ModernButtonStyle}"
+                                Background="{StaticResource ErrorBrush}"
+                                Padding="12,4" />
+                    </Grid>
+                </Border>
+
+                <!-- Console Log -->
+                <ScrollViewer Grid.Row="1"
+                              x:Name="ConsoleScrollViewer"
+                              VerticalScrollBarVisibility="Auto"
+                              Background="{StaticResource PrimaryBrush}"
+                              Padding="8">
+                    <ListBox ItemsSource="{x:Static services:DebugConsoleService.Logs}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}"
+                                           Foreground="{StaticResource SuccessBrush}"
+                                           FontFamily="Consolas"
+                                           FontSize="12"
+                                           Margin="0,1" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </ScrollViewer>
+
+                <!-- Console Input -->
+                <TextBox Grid.Row="2"
+                         x:Name="ConsoleInput"
+                         Style="{StaticResource ModernTextBoxStyle}"
+                         KeyDown="ConsoleInput_KeyDown"
+                         Margin="0,8,0,0"
+                         Text="">
+                    <TextBox.Template>
+                        <ControlTemplate TargetType="TextBox">
+                            <Border Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="4">
+                                <Grid>
+                                    <ScrollViewer x:Name="PART_ContentHost"
+                                                  Margin="{TemplateBinding Padding}"
+                                                  VerticalAlignment="Center" />
+                                    <TextBlock Text="Enter command..."
+                                               Foreground="{StaticResource TextSecondaryBrush}"
+                                               Margin="{TemplateBinding Padding}"
+                                               VerticalAlignment="Center"
+                                               IsHitTestVisible="False"
+                                               Visibility="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource EmptyStringToVisibilityConverter}}" />
+                                </Grid>
+                            </Border>
+                        </ControlTemplate>
+                    </TextBox.Template>
+                </TextBox>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

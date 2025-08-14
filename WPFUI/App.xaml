@@ -1,0 +1,363 @@
+﻿<Application x:Class="WPFUI.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:WPFUI"
+             xmlns:converters="clr-namespace:WPFUI.Converters">
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- Color Palette -->
+            <SolidColorBrush x:Key="PrimaryBrush"
+                             Color="#2E3440" />
+            <SolidColorBrush x:Key="SecondaryBrush"
+                             Color="#3B4252" />
+            <SolidColorBrush x:Key="AccentBrush"
+                             Color="#5E81AC" />
+            <SolidColorBrush x:Key="AccentHoverBrush"
+                             Color="#81A1C1" />
+            <SolidColorBrush x:Key="SuccessBrush"
+                             Color="#A3BE8C" />
+            <SolidColorBrush x:Key="WarningBrush"
+                             Color="#EBCB8B" />
+            <SolidColorBrush x:Key="ErrorBrush"
+                             Color="#BF616A" />
+            <SolidColorBrush x:Key="TextBrush"
+                             Color="#ECEFF4" />
+            <SolidColorBrush x:Key="TextSecondaryBrush"
+                             Color="#D8DEE9" />
+            <SolidColorBrush x:Key="BorderBrush"
+                             Color="#4C566A" />
+            <SolidColorBrush x:Key="BackgroundBrush"
+                             Color="#2E3440" />
+            <SolidColorBrush x:Key="SurfaceBrush"
+                             Color="#3B4252" />
+            <SolidColorBrush x:Key="OverlayBrush"
+                             Color="#434C5E" />
+
+            <!-- Converters -->
+            <converters:ResourceCapacityConverter x:Key="ResourceCapacityConverter" />
+            <converters:EmptyStringToVisibilityConverter x:Key="EmptyStringToVisibilityConverter" />
+            <converters:ProgressToWidthConverter x:Key="ProgressToWidthConverter" />
+            <converters:ZeroToVisibilityConverter x:Key="ZeroToVisibilityConverter" />
+            <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+
+            <!-- Typography -->
+            <Style x:Key="HeaderTextStyle"
+                   TargetType="TextBlock">
+                <Setter Property="FontFamily"
+                        Value="Segoe UI" />
+                <Setter Property="FontSize"
+                        Value="24" />
+                <Setter Property="FontWeight"
+                        Value="Bold" />
+                <Setter Property="Foreground"
+                        Value="{StaticResource TextBrush}" />
+            </Style>
+
+            <Style x:Key="SubHeaderTextStyle"
+                   TargetType="TextBlock">
+                <Setter Property="FontFamily"
+                        Value="Segoe UI" />
+                <Setter Property="FontSize"
+                        Value="18" />
+                <Setter Property="FontWeight"
+                        Value="SemiBold" />
+                <Setter Property="Foreground"
+                        Value="{StaticResource TextBrush}" />
+            </Style>
+
+            <Style x:Key="BodyTextStyle"
+                   TargetType="TextBlock">
+                <Setter Property="FontFamily"
+                        Value="Segoe UI" />
+                <Setter Property="FontSize"
+                        Value="14" />
+                <Setter Property="Foreground"
+                        Value="{StaticResource TextBrush}" />
+            </Style>
+
+            <Style x:Key="CaptionTextStyle"
+                   TargetType="TextBlock">
+                <Setter Property="FontFamily"
+                        Value="Segoe UI" />
+                <Setter Property="FontSize"
+                        Value="12" />
+                <Setter Property="Foreground"
+                        Value="{StaticResource TextSecondaryBrush}" />
+            </Style>
+
+            <!-- Modern Button Style -->
+            <Style x:Key="ModernButtonStyle"
+                   TargetType="Button">
+                <Setter Property="Background"
+                        Value="{StaticResource AccentBrush}" />
+                <Setter Property="Foreground"
+                        Value="{StaticResource TextBrush}" />
+                <Setter Property="BorderThickness"
+                        Value="0" />
+                <Setter Property="Padding"
+                        Value="16,8" />
+                <Setter Property="Margin"
+                        Value="4" />
+                <Setter Property="FontFamily"
+                        Value="Segoe UI" />
+                <Setter Property="FontSize"
+                        Value="14" />
+                <Setter Property="FontWeight"
+                        Value="Medium" />
+                <Setter Property="Cursor"
+                        Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    CornerRadius="6">
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"
+                                                  Content="{TemplateBinding Content}" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver"
+                                         Value="True">
+                                    <Setter Property="Background"
+                                            Value="{StaticResource AccentHoverBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsPressed"
+                                         Value="True">
+                                    <Setter Property="Background"
+                                            Value="{StaticResource AccentBrush}" />
+                                    <Setter Property="RenderTransform">
+                                        <Setter.Value>
+                                            <ScaleTransform ScaleX="0.98"
+                                                            ScaleY="0.98" />
+                                        </Setter.Value>
+                                    </Setter>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Icon Button Style -->
+            <Style x:Key="IconButtonStyle"
+                   TargetType="Button"
+                   BasedOn="{StaticResource ModernButtonStyle}">
+                <Setter Property="Width"
+                        Value="48" />
+                <Setter Property="Height"
+                        Value="48" />
+                <Setter Property="Padding"
+                        Value="8" />
+                <Setter Property="FontSize"
+                        Value="16" />
+                <Setter Property="FontFamily"
+                        Value="Segoe MDL2 Assets" />
+            </Style>
+
+            <!-- Resource Panel Style -->
+            <Style x:Key="ResourcePanelStyle"
+                   TargetType="Border">
+                <Setter Property="Background"
+                        Value="{StaticResource SurfaceBrush}" />
+                <Setter Property="BorderBrush"
+                        Value="{StaticResource BorderBrush}" />
+                <Setter Property="BorderThickness"
+                        Value="1" />
+                <Setter Property="CornerRadius"
+                        Value="8" />
+                <Setter Property="Padding"
+                        Value="12" />
+                <Setter Property="Margin"
+                        Value="4" />
+            </Style>
+
+            <!-- Modern TextBox Style -->
+            <Style x:Key="ModernTextBoxStyle"
+                   TargetType="TextBox">
+                <Setter Property="Background"
+                        Value="{StaticResource SurfaceBrush}" />
+                <Setter Property="Foreground"
+                        Value="{StaticResource TextBrush}" />
+                <Setter Property="BorderBrush"
+                        Value="{StaticResource BorderBrush}" />
+                <Setter Property="BorderThickness"
+                        Value="1" />
+                <Setter Property="Padding"
+                        Value="12,8" />
+                <Setter Property="FontFamily"
+                        Value="Segoe UI" />
+                <Setter Property="FontSize"
+                        Value="14" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="TextBox">
+                            <Border Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="4">
+                                <ScrollViewer x:Name="PART_ContentHost"
+                                              Margin="{TemplateBinding Padding}"
+                                              VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsFocused"
+                                         Value="True">
+                                    <Setter Property="BorderBrush"
+                                            Value="{StaticResource AccentBrush}" />
+                                    <Setter Property="BorderThickness"
+                                            Value="2" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Modern ComboBox Style -->
+            <Style x:Key="ModernComboBoxStyle"
+                   TargetType="ComboBox">
+                <Setter Property="Background"
+                        Value="{StaticResource SurfaceBrush}" />
+                <Setter Property="Foreground"
+                        Value="{StaticResource TextBrush}" />
+                <Setter Property="BorderBrush"
+                        Value="{StaticResource BorderBrush}" />
+                <Setter Property="BorderThickness"
+                        Value="1" />
+                <Setter Property="Padding"
+                        Value="12,8" />
+                <Setter Property="FontFamily"
+                        Value="Segoe UI" />
+                <Setter Property="FontSize"
+                        Value="14" />
+                <Setter Property="Height"
+                        Value="40" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ComboBox">
+                            <Grid>
+                                <Border Background="{TemplateBinding Background}"
+                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                        CornerRadius="4">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ContentPresenter Grid.Column="0"
+                                                          Name="ContentSite"
+                                                          IsHitTestVisible="False"
+                                                          Content="{TemplateBinding SelectionBoxItem}"
+                                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                          ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                                          Margin="{TemplateBinding Padding}"
+                                                          VerticalAlignment="Center"
+                                                          HorizontalAlignment="Left" />
+                                        <ToggleButton Grid.Column="1"
+                                                      Name="ToggleButton"
+                                                      Background="Transparent"
+                                                      BorderThickness="0"
+                                                      Focusable="False"
+                                                      IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                      ClickMode="Press">
+                                            <TextBlock Text="▼"
+                                                       Foreground="{StaticResource TextBrush}"
+                                                       Margin="8" />
+                                        </ToggleButton>
+                                    </Grid>
+                                </Border>
+                                <Popup Name="Popup"
+                                       Placement="Bottom"
+                                       IsOpen="{TemplateBinding IsDropDownOpen}"
+                                       AllowsTransparency="True"
+                                       Focusable="False"
+                                       PopupAnimation="Slide">
+                                    <Grid Name="DropDown"
+                                          SnapsToDevicePixels="True"
+                                          MinWidth="{TemplateBinding ActualWidth}"
+                                          MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                                        <Border Background="{StaticResource SurfaceBrush}"
+                                                BorderThickness="1"
+                                                BorderBrush="{StaticResource BorderBrush}"
+                                                CornerRadius="4">
+                                            <ScrollViewer Margin="4,6,4,6"
+                                                          SnapsToDevicePixels="True">
+                                                <StackPanel IsItemsHost="True"
+                                                            KeyboardNavigation.DirectionalNavigation="Contained" />
+                                            </ScrollViewer>
+                                        </Border>
+                                    </Grid>
+                                </Popup>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Card Style -->
+            <Style x:Key="CardStyle"
+                   TargetType="Border">
+                <Setter Property="Background"
+                        Value="{StaticResource SurfaceBrush}" />
+                <Setter Property="BorderBrush"
+                        Value="{StaticResource BorderBrush}" />
+                <Setter Property="BorderThickness"
+                        Value="1" />
+                <Setter Property="CornerRadius"
+                        Value="12" />
+                <Setter Property="Padding"
+                        Value="16" />
+                <Setter Property="Margin"
+                        Value="8" />
+                <Setter Property="Effect">
+                    <Setter.Value>
+                        <DropShadowEffect Color="Black"
+                                          Direction="315"
+                                          ShadowDepth="2"
+                                          Opacity="0.2"
+                                          BlurRadius="8" />
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Progress Bar Style -->
+            <Style x:Key="ModernProgressBarStyle"
+                   TargetType="ProgressBar">
+                <Setter Property="Height"
+                        Value="8" />
+                <Setter Property="Background"
+                        Value="{StaticResource OverlayBrush}" />
+                <Setter Property="Foreground"
+                        Value="{StaticResource AccentBrush}" />
+                <Setter Property="BorderThickness"
+                        Value="0" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ProgressBar">
+                            <Border Background="{TemplateBinding Background}"
+                                    CornerRadius="4"
+                                    x:Name="ProgressBarContainer">
+                                <Border Name="PART_Track"
+                                        Background="{TemplateBinding Foreground}"
+                                        HorizontalAlignment="Left"
+                                        CornerRadius="4">
+                                    <Border.Width>
+                                        <MultiBinding Converter="{StaticResource ProgressToWidthConverter}"
+                                                      ConverterParameter="60">
+                                            <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Value" />
+                                            <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Maximum" />
+                                        </MultiBinding>
+                                    </Border.Width>
+                                </Border>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

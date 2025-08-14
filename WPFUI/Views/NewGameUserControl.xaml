@@ -1,0 +1,247 @@
+﻿<UserControl x:Class="WPFUI.Views.NewGameUserControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:WPFUI.Views"
+             xmlns:system="clr-namespace:System;assembly=mscorlib"
+             mc:Ignorable="d"
+             d:DesignHeight="800"
+             d:DesignWidth="1200"
+             Background="{StaticResource BackgroundBrush}"
+             DataContext="{Binding NewGameViewModel,Source={StaticResource ViewModelLocator}}">
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0"
+                Style="{StaticResource CardStyle}"
+                Margin="0,0,0,16">
+            <Grid>
+                <Button Content="← Back"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource ModernButtonStyle}"
+                        Background="{StaticResource ErrorBrush}"
+                        Command="{Binding NavigateToBackCommand}" />
+
+                <TextBlock Text="🎮 Create New Game"
+                           Style="{StaticResource HeaderTextStyle}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Main Content -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="350" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Settings Panel -->
+            <Border Grid.Column="0"
+                    Style="{StaticResource CardStyle}"
+                    Margin="0,0,8,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <!-- Header -->
+                        <Border Background="{StaticResource OverlayBrush}"
+                                CornerRadius="8"
+                                Padding="16,12"
+                                Margin="0,0,0,20">
+                            <TextBlock Text="🛠️ Map Generation Settings"
+                                       Style="{StaticResource SubHeaderTextStyle}" />
+                        </Border>
+
+                        <!-- Basic Settings -->
+                        <Border Style="{StaticResource ResourcePanelStyle}"
+                                Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="📏 Map Dimensions"
+                                           Style="{StaticResource SubHeaderTextStyle}"
+                                           Margin="0,0,0,12" />
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Width"
+                                                   Style="{StaticResource CaptionTextStyle}"
+                                                   Margin="0,0,0,4" />
+                                        <TextBox Text="{Binding MapWidth}"
+                                                 Style="{StaticResource ModernTextBoxStyle}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Height"
+                                                   Style="{StaticResource CaptionTextStyle}"
+                                                   Margin="0,0,0,4" />
+                                        <TextBox Text="{Binding MapHeight}"
+                                                 Style="{StaticResource ModernTextBoxStyle}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <StackPanel Margin="0,0,0,12">
+                                    <TextBlock Text="Tile Size (pixels)"
+                                               Style="{StaticResource CaptionTextStyle}"
+                                               Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding TileSize}"
+                                             Style="{StaticResource ModernTextBoxStyle}" />
+                                </StackPanel>
+
+                                <StackPanel>
+                                    <TextBlock Text="Random Seed"
+                                               Style="{StaticResource CaptionTextStyle}"
+                                               Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding Seed}"
+                                             Style="{StaticResource ModernTextBoxStyle}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Noise Settings -->
+                        <Border Style="{StaticResource ResourcePanelStyle}"
+                                Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="🌊 Noise Generation"
+                                           Style="{StaticResource SubHeaderTextStyle}"
+                                           Margin="0,0,0,12" />
+
+                                <StackPanel Margin="0,0,0,12">
+                                    <TextBlock Text="Frequency"
+                                               Style="{StaticResource CaptionTextStyle}"
+                                               Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding Frequency}"
+                                             Style="{StaticResource ModernTextBoxStyle}" />
+                                </StackPanel>
+
+                                <StackPanel Margin="0,0,0,12">
+                                    <TextBlock Text="Noise Type"
+                                               Style="{StaticResource CaptionTextStyle}"
+                                               Margin="0,0,0,4" />
+                                    <ComboBox ItemsSource="{Binding NoiseTypes}"
+                                              SelectedItem="{Binding SelectedNoiseType}"
+                                              Style="{StaticResource ModernComboBoxStyle}" />
+                                </StackPanel>
+
+                                <StackPanel>
+                                    <TextBlock Text="Fractal Type"
+                                               Style="{StaticResource CaptionTextStyle}"
+                                               Margin="0,0,0,4" />
+                                    <ComboBox ItemsSource="{Binding FractalTypes}"
+                                              SelectedItem="{Binding SelectedFractalType}"
+                                              Style="{StaticResource ModernComboBoxStyle}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Advanced Settings -->
+                        <Border Style="{StaticResource ResourcePanelStyle}"
+                                Margin="0,0,0,20">
+                            <StackPanel>
+                                <TextBlock Text="⚙️ Advanced Parameters"
+                                           Style="{StaticResource SubHeaderTextStyle}"
+                                           Margin="0,0,0,12" />
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Octaves"
+                                                   Style="{StaticResource CaptionTextStyle}"
+                                                   Margin="0,0,0,4" />
+                                        <TextBox Text="{Binding Octaves}"
+                                                 Style="{StaticResource ModernTextBoxStyle}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Lacunarity"
+                                                   Style="{StaticResource CaptionTextStyle}"
+                                                   Margin="0,0,0,4" />
+                                        <TextBox Text="{Binding Lacunarity}"
+                                                 Style="{StaticResource ModernTextBoxStyle}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <StackPanel>
+                                    <TextBlock Text="Gain"
+                                               Style="{StaticResource CaptionTextStyle}"
+                                               Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding Gain}"
+                                             Style="{StaticResource ModernTextBoxStyle}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Start Game Button -->
+                        <Button Command="{Binding StartGameCommand}"
+                                Style="{StaticResource ModernButtonStyle}"
+                                Background="{StaticResource SuccessBrush}"
+                                FontSize="16"
+                                Height="50"
+                                HorizontalAlignment="Stretch">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🚀"
+                                           FontSize="18"
+                                           Margin="0,0,8,0" />
+                                <TextBlock Text="Start Game"
+                                           FontWeight="Bold" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Map Preview -->
+            <Border Grid.Column="1"
+                    Style="{StaticResource CardStyle}"
+                    Margin="8,0,0,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Preview Header -->
+                    <Border Grid.Row="0"
+                            Background="{StaticResource OverlayBrush}"
+                            CornerRadius="8"
+                            Padding="16,12"
+                            Margin="0,0,0,16">
+                        <TextBlock Text="🗺️ Map Preview"
+                                   Style="{StaticResource SubHeaderTextStyle}" />
+                    </Border>
+
+                    <!-- Map Display -->
+                    <Border Grid.Row="1"
+                            Background="{StaticResource PrimaryBrush}"
+                            CornerRadius="8"
+                            Padding="8">
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Auto"
+                                      PanningMode="Both"
+                                      IsManipulationEnabled="True">
+                            <Image x:Name="MapImage"
+                                   Source="{Binding MapImage}"
+                                   MouseMove="Image_MouseMove"
+                                   Stretch="None" />
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
